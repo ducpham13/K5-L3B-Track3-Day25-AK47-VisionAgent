@@ -21,8 +21,27 @@ def convert_with(raw_box, img_w: int, img_h: int, scale: str, order: str) -> lis
     order: "xyxy" ([x1,y1,x2,y2]) | "yxyx" ([y1,x1,y2,x2])
     Kết quả: sắp xếp lại để min < max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: convert_with")
+    if raw_box is None or len(raw_box) != 4:
+        return [0.0, 0.0, 0.0, 0.0]
+    vals = [float(v) for v in raw_box]
+    if order == "yxyx":
+        y1, x1, y2, x2 = vals
+        vals = [x1, y1, x2, y2]
+    x1, y1, x2, y2 = vals
+    if scale == "relative01":
+        x1, y1, x2, y2 = x1 * 1000, y1 * 1000, x2 * 1000, y2 * 1000
+    elif scale == "absolute_pixels":
+        x1 = x1 / img_w * 1000 if img_w else x1
+        y1 = y1 / img_h * 1000 if img_h else y1
+        x2 = x2 / img_w * 1000 if img_w else x2
+        y2 = y2 / img_h * 1000 if img_h else y2
+    xmin, xmax = min(x1, x2), max(x1, x2)
+    ymin, ymax = min(y1, y2), max(y1, y2)
+    xmin = max(0.0, min(1000.0, xmin))
+    ymin = max(0.0, min(1000.0, ymin))
+    xmax = max(0.0, min(1000.0, xmax))
+    ymax = max(0.0, min(1000.0, ymax))
+    return [round(xmin, 1), round(ymin, 1), round(xmax, 1), round(ymax, 1)]
 
 
 def infer_convention(samples: list[dict]) -> dict:
@@ -33,8 +52,25 @@ def infer_convention(samples: list[dict]) -> dict:
     Trả về: {"inferred_scale", "inferred_order", "mean_iou", "hypotheses": [{scale, order, mean_iou}, ...]}
     Tie-break: ưu tiên thứ tự trong SCALES rồi ORDERS (norm1000/xyxy trước).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: infer_convention")
+    valid = [s for s in samples if s.get("raw_box") is not None]
+    if not valid:
+        return {"inferred_scale": None, "inferred_order": None, "mean_iou": 0.0, "hypotheses": []}
+    hypotheses = []
+    for scale in SCALES:
+        for order in ORDERS:
+            ious = []
+            for s in valid:
+                converted = convert_with(s["raw_box"], s["img_w"], s["img_h"], scale, order)
+                ious.append(iou(converted, s["gold_box_norm1000"]))
+            mean = sum(ious) / len(ious)
+            hypotheses.append({"scale": scale, "order": order, "mean_iou": round(mean, 4)})
+    best = max(hypotheses, key=lambda h: h["mean_iou"])
+    return {
+        "inferred_scale": best["scale"],
+        "inferred_order": best["order"],
+        "mean_iou": best["mean_iou"],
+        "hypotheses": hypotheses,
+    }
 
 
 def run_probe(client, submission: str | Path, converter) -> dict:

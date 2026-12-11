@@ -17,8 +17,18 @@ from .prompts import PROBE_SYSTEM_PROMPT, PROBE_USER_PROMPT
 
 def find_sweet_spot(rows: list[dict]) -> int | None:
     """max_pixels THẤP NHẤT mà box còn sống (box_survived True), hoặc None nếu không mức nào sống."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: find_sweet_spot")
+    def _is_survived(v):
+        if v is True:
+            return True
+        if isinstance(v, str) and v.strip().lower() == "true":
+            return True
+        return False
+    survived = [r for r in rows if _is_survived(r.get("box_survived"))]
+    if not survived:
+        return None
+    def _int(v):
+        return int(float(v)) if isinstance(v, str) else v
+    return _int(min(survived, key=lambda r: _int(r["max_pixels"]))["max_pixels"])
 
 
 def run_sweep(client, submission: str | Path, converter, levels=DEFAULT_SWEEP_LEVELS) -> list[dict]:

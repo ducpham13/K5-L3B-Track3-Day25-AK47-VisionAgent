@@ -1,9 +1,8 @@
 {
-  "group_name": "TODO",
+  "group_name": "AK47",
   "members": [
-    {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Data & Probe Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Core Pipeline Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Stress Test & QA Lead"}
+    {"name": "Pham Minh Duc", "student_id": "2A202603758", "role": "Infra & Sweep Lead"},
+    {"name": "Pham Minh Duc B", "student_id": "2A202603758B", "role": "Data & Probe Lead"},
+    {"name": "Pham Minh Duc C", "student_id": "2A202603758C", "role": "Core Pipeline Lead"}
   ]
 }
